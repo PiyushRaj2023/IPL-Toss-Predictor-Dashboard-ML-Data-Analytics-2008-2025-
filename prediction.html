@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPL Toss Predictor — 2008 to 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --gold:#FFD700;--gold2:#FF9500;--dark:#07070e;--dark2:#0f0f1b;--dark3:#171724;--dark4:#1e1e2e;
+  --cyan:#00e5ff;--green:#00e676;--red:#ff4455;--purple:#b388ff;
+  --text:#dde0f5;--muted:#525270;--border:rgba(255,215,0,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--dark);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(255,165,0,0.06),transparent),
+             radial-gradient(ellipse 60% 40% at 80% 80%,rgba(0,229,255,0.04),transparent);
+  pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(255,215,0,0.018) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,215,0,0.018) 1px,transparent 1px);
+  background-size:48px 48px;pointer-events:none;z-index:0;}
+
+.wrap{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:16px 18px 80px;}
+
+/* HEADER */
+header{text-align:center;padding:44px 0 28px;}
+.top-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,215,0,0.08);border:1px solid rgba(255,215,0,0.2);border-radius:100px;padding:6px 18px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--gold);margin-bottom:16px;text-transform:uppercase;}
+.dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+h1{font-family:'Bebas Neue',cursive;font-size:clamp(56px,12vw,104px);line-height:.85;letter-spacing:3px;
+   background:linear-gradient(160deg,#fff 0%,var(--gold) 40%,#e06000 100%);
+   -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+   filter:drop-shadow(0 0 50px rgba(255,160,0,0.2));}
+.sub{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:2px;margin-top:12px;}
+.hline{height:1px;background:linear-gradient(90deg,transparent,rgba(255,215,0,0.4),transparent);margin-top:28px;}
+
+/* STATS BAR */
+.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:20px 0;}
+.sc{background:var(--dark2);border:1px solid var(--border);border-radius:10px;padding:16px 10px;text-align:center;position:relative;overflow:hidden;}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold2));}
+.sc-num{font-family:'Bebas Neue',cursive;font-size:32px;color:var(--gold);line-height:1;}
+.sc-label{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:3px;}
+
+/* TABS */
+.tabs{display:flex;gap:5px;background:var(--dark2);border:1px solid var(--border);border-radius:12px;padding:6px;margin-bottom:20px;flex-wrap:wrap;}
+.tab{flex:1;min-width:90px;padding:10px 6px;text-align:center;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);cursor:pointer;border-radius:8px;transition:all .2s;white-space:nowrap;}
+.tab.on{background:linear-gradient(135deg,#c08000,#d86000);color:#000;font-weight:700;box-shadow:0 4px 20px rgba(200,120,0,.3);}
+.tab-content{display:none;animation:fadeIn .3s ease;}
+.tab-content.on{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARD */
+.card{background:var(--dark2);border:1px solid var(--border);border-radius:14px;padding:26px;margin-bottom:16px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,215,0,0.3),transparent);}
+.ctitle{font-family:'Bebas Neue',cursive;font-size:19px;letter-spacing:3px;color:var(--gold);margin-bottom:18px;display:flex;align-items:center;gap:10px;}
+.ctitle::after{content:'';flex:1;height:1px;background:rgba(255,215,0,0.12);}
+
+/* FORM */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fg{display:flex;flex-direction:column;gap:6px;}
+.fg label{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;}
+.sw{position:relative;}
+.sw::after{content:'▾';position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--gold);pointer-events:none;font-size:12px;}
+select{width:100%;background:var(--dark3);border:1px solid rgba(255,255,255,0.06);border-radius:8px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;padding:11px 14px;outline:none;appearance:none;cursor:pointer;transition:border-color .2s;}
+select:focus{border-color:rgba(255,215,0,0.5);}
+select option{background:var(--dark3);}
+
+.pbtn{width:100%;margin-top:20px;padding:16px;background:linear-gradient(135deg,#c08000,#d86000);border:none;border-radius:10px;font-family:'Bebas Neue',cursive;font-size:22px;letter-spacing:4px;color:#000;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.pbtn:hover{transform:translateY(-2px);box-shadow:0 10px 35px rgba(200,120,0,.4);}
+.pbtn::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transform:translateX(-100%);transition:.5s;}
+.pbtn:hover::before{transform:translateX(100%);}
+
+/* RESULT */
+.res-wrap{display:none;margin-top:18px;animation:fadeIn .4s ease;}
+.res-wrap.show{display:block;}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.rc{background:var(--dark3);border-radius:12px;padding:20px;text-align:center;border:1px solid rgba(255,255,255,0.04);position:relative;overflow:hidden;}
+.rc.win{border-color:rgba(255,215,0,.3);}
+.rc.dec{border-color:rgba(0,229,255,.3);}
+.rc::before{content:'';position:absolute;inset:0;opacity:.04;background:radial-gradient(circle at 50% 0%,var(--gold),transparent 70%);}
+.rc.dec::before{background:radial-gradient(circle at 50% 0%,var(--cyan),transparent 70%);}
+.rl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;}
+.rv{font-family:'Bebas Neue',cursive;font-size:28px;letter-spacing:1px;color:var(--gold);line-height:1.1;}
+.rc.dec .rv{color:var(--cyan);}
+.cbar{margin-top:10px;background:rgba(255,255,255,.05);border-radius:100px;height:4px;overflow:hidden;}
+.cfill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:100px;width:0;transition:width 1s ease;}
+.rc.dec .cfill{background:linear-gradient(90deg,var(--cyan),#007ea7);}
+.ctxt{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);margin-top:6px;}
+
+.coin{display:inline-block;font-size:48px;animation:spin3d .8s ease;}
+@keyframes spin3d{0%{transform:rotateY(0) scale(.3);opacity:0}60%{transform:rotateY(200deg) scale(1.15)}100%{transform:rotateY(360deg) scale(1);opacity:1}}
+.mu{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);margin-top:6px;letter-spacing:1px;}
+
+/* H2H STRIP */
+.h2h{background:var(--dark3);border-radius:10px;padding:14px 20px;margin-top:12px;display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.04);}
+.h2h-t{text-align:center;}
+.h2h-n{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;}
+.h2h-v{font-family:'Bebas Neue',cursive;font-size:38px;color:var(--gold);line-height:1;}
+.h2h-mid{text-align:center;font-family:'Bebas Neue',cursive;font-size:11px;color:var(--muted);letter-spacing:2px;line-height:1.4;}
+
+/* MATCH WIN PREDICTION */
+.mw-card{background:linear-gradient(135deg,rgba(0,230,118,.08),rgba(0,229,255,.04));border:1px solid rgba(0,230,118,.2);border-radius:10px;padding:14px 18px;margin-top:12px;}
+.mw-title{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--green);text-transform:uppercase;margin-bottom:8px;}
+.mw-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.mw-team{font-size:14px;font-weight:700;}
+.mw-pct{font-family:'Bebas Neue',cursive;font-size:22px;color:var(--green);}
+.mw-bar-wrap{height:5px;background:rgba(255,255,255,.06);border-radius:100px;margin-top:3px;overflow:hidden;}
+.mw-bar{height:100%;background:linear-gradient(90deg,var(--green),#00b050);border-radius:100px;transition:width 1s ease;}
+
+.vfact{background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.15);border-radius:8px;padding:10px 14px;margin-top:12px;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--cyan);line-height:1.6;}
+
+/* TEAM GRID */
+.tgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;}
+.tcell{background:var(--dark3);border-radius:10px;padding:14px 10px;border:1px solid rgba(255,255,255,.04);text-align:center;transition:border-color .2s;}
+.tcell:hover{border-color:rgba(255,215,0,.25);}
+.tname{font-size:10px;color:var(--gold);font-weight:700;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tpct{font-family:'Bebas Neue',cursive;font-size:30px;line-height:1;}
+.tbar{height:3px;background:rgba(255,255,255,.05);border-radius:100px;margin-top:8px;overflow:hidden;}
+.tbar-f{height:100%;border-radius:100px;}
+.tsmall{font-size:10px;color:var(--muted);margin-top:4px;}
+
+/* TABLE */
+.twrap{overflow-x:auto;margin-top:14px;}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:9px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.05);}
+td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.025);font-weight:600;}
+tr:hover td{background:rgba(255,215,0,.02);}
+.pill{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;}
+.pill.bat{background:rgba(0,229,255,.12);color:var(--cyan);}
+.pill.field{background:rgba(0,230,118,.12);color:var(--green);}
+.pill.win{background:rgba(255,215,0,.12);color:var(--gold);}
+.pill.hit{background:rgba(0,230,118,.12);color:var(--green);}
+.pill.miss{background:rgba(255,68,85,.1);color:var(--red);}
+.pct{font-family:'Bebas Neue',cursive;font-size:20px;}
+.pct.hi{color:var(--green);}.pct.lo{color:var(--red);}.pct.mid{color:var(--gold);}
+.sbadge{background:rgba(255,215,0,.08);color:var(--gold);padding:2px 7px;border-radius:4px;font-size:10px;font-family:'IBM Plex Mono',monospace;}
+
+/* CHARTS */
+.chart-box{background:var(--dark3);border-radius:10px;padding:20px;border:1px solid rgba(255,255,255,.04);margin-top:14px;}
+.chart-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:14px;}
+canvas{max-height:260px;}
+
+/* INSIGHTS */
+.igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.icard{background:var(--dark3);border:1px solid rgba(255,255,255,.04);border-radius:12px;padding:18px;transition:border-color .2s;}
+.icard:hover{border-color:rgba(255,215,0,.2);}
+.iico{font-size:28px;margin-bottom:8px;}
+.ititle{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:5px;}
+.ival{font-family:'Bebas Neue',cursive;font-size:22px;color:var(--gold);line-height:1;}
+.idesc{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45;}
+
+/* SEARCH */
+.search-box{background:var(--dark3);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:10px 14px;font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:600;color:var(--text);outline:none;width:100%;margin-bottom:14px;transition:border-color .2s;}
+.search-box:focus{border-color:rgba(255,215,0,.4);}
+.search-box::placeholder{color:var(--muted);}
+
+.disclaimer{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);margin-top:30px;padding:14px;border:1px dashed rgba(255,255,255,.05);border-radius:8px;line-height:1.9;}
+
+@media(max-width:640px){
+  .stats-bar{grid-template-columns:repeat(3,1fr);}
+  .fgrid,.res-grid,.tgrid,.igrid{grid-template-columns:1fr 1fr;}
+  .h2h{grid-template-columns:1fr 40px 1fr;}
+  h1{font-size:58px;}
+  .tab{font-size:9px;padding:8px 4px;}
+}
+@media(max-width:400px){
+  .stats-bar{grid-template-columns:repeat(2,1fr);}
+  .tgrid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="top-badge"><span class="dot"></span>Live · IPL 2008–2025 · 1169 Matches</div>
+  <h1>IPL TOSS<br>PREDICTOR</h1>
+  <p class="sub">Python-Powered · 18 Seasons · Real Historical Data</p>
+  <div class="hline"></div>
+</header>
+
+<div class="stats-bar">
+  <div class="sc"><div class="sc-num">1169</div><div class="sc-label">Matches</div></div>
+  <div class="sc"><div class="sc-num">18</div><div class="sc-label">Seasons</div></div>
+  <div class="sc"><div class="sc-num">67.5%</div><div class="sc-label">Field First</div></div>
+  <div class="sc"><div class="sc-num">51.6%</div><div class="sc-label">Toss = Win</div></div>
+  <div class="sc"><div class="sc-num">10</div><div class="sc-label">Teams</div></div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" onclick="goTab('predict')">🎯 Predict</div>
+  <div class="tab" onclick="goTab('teams')">🏏 Teams</div>
+  <div class="tab" onclick="goTab('venues')">🏟️ Venues</div>
+  <div class="tab" onclick="goTab('h2h')">⚔️ Head 2 Head</div>
+  <div class="tab" onclick="goTab('trend')">📈 Trends</div>
+  <div class="tab" onclick="goTab('history')">📋 History</div>
+  <div class="tab" onclick="goTab('insights')">💡 Insights</div>
+</div>
+
+<!-- ── PREDICT ── -->
+<div id="tab-predict" class="tab-content on">
+  <div class="card">
+    <div class="ctitle">Configure Match</div>
+    <div class="fgrid">
+      <div class="fg"><label>Team 1</label><div class="sw"><select id="t1"><option value="">— Select Team —</option></select></div></div>
+      <div class="fg"><label>Team 2</label><div class="sw"><select id="t2"><option value="">— Select Team —</option></select></div></div>
+      <div class="fg"><label>Venue</label><div class="sw"><select id="venue"><option value="">— Select Venue —</option></select></div></div>
+      <div class="fg"><label>Match Type</label><div class="sw">
+        <select id="mtype">
+          <option value="League">League Match</option>
+          <option value="Qualifier">Qualifier / Eliminator</option>
+          <option value="Final">Final</option>
+        </select>
+      </div></div>
+    </div>
+    <button class="pbtn" onclick="predict()">🪙 FLIP THE TOSS</button>
+
+    <div class="res-wrap" id="resWrap">
+      <div style="text-align:center;padding:16px 0 10px">
+        <span class="coin" id="coinEl">🪙</span>
+        <div class="mu" id="muTxt"></div>
+      </div>
+      <div class="res-grid">
+        <div class="rc win">
+          <div class="rl">🏆 Toss Winner</div>
+          <div class="rv" id="rWin">—</div>
+          <div class="cbar"><div class="cfill" id="rWinBar"></div></div>
+          <div class="ctxt" id="rWinTxt"></div>
+        </div>
+        <div class="rc dec">
+          <div class="rl">🎯 Decision</div>
+          <div class="rv" id="rDec">—</div>
+          <div class="cbar"><div class="cfill" id="rDecBar"></div></div>
+          <div class="ctxt" id="rDecTxt"></div>
+        </div>
+      </div>
+      <div class="h2h" id="h2hEl" style="display:none">
+        <div class="h2h-t"><div class="h2h-n" id="h2hN1"></div><div class="h2h-v" id="h2hV1"></div><div style="font-size:9px;color:var(--muted)">Toss Wins</div></div>
+        <div class="h2h-mid">H2H<br>TOSS</div>
+        <div class="h2h-t"><div class="h2h-n" id="h2hN2"></div><div class="h2h-v" id="h2hV2"></div><div style="font-size:9px;color:var(--muted)">Toss Wins</div></div>
+      </div>
+      <div class="mw-card" id="mwCard" style="display:none">
+        <div class="mw-title">🔮 Match Win Probability (based on historical toss data)</div>
+        <div id="mwContent"></div>
+      </div>
+      <div class="vfact" id="vfact" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TEAMS ── -->
+<div id="tab-teams" class="tab-content">
+  <div class="card">
+    <div class="ctitle">Toss Win Rate — All Time</div>
+    <div class="tgrid" id="tgWin"></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Field First % After Winning Toss</div>
+    <div class="tgrid" id="tgField"></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Match Win % When Toss Won</div>
+    <div class="tgrid" id="tgTossAdv"></div>
+  </div>
+</div>
+
+<!-- ── VENUES ── -->
+<div id="tab-venues" class="tab-content">
+  <div class="card">
+    <div class="ctitle">Venue Toss Decision Analysis</div>
+    <input class="search-box" id="venueSearch" placeholder="🔍  Search venue..." oninput="filterVenues()">
+    <div class="twrap"><table><thead><tr><th>Venue</th><th>Matches</th><th>Field %</th><th>Bat %</th><th>Trend</th></tr></thead><tbody id="vBody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ── H2H ── -->
+<div id="tab-h2h" class="tab-content">
+  <div class="card">
+    <div class="ctitle">Head to Head Toss Records</div>
+    <div class="fgrid" style="margin-bottom:18px">
+      <div class="fg"><label>Team A</label><div class="sw"><select id="h2hT1"><option value="">— Select Team —</option></select></div></div>
+      <div class="fg"><label>Team B</label><div class="sw"><select id="h2hT2"><option value="">— Select Team —</option></select></div></div>
+    </div>
+    <div id="h2hResult" style="display:none"></div>
+    <div class="twrap" style="margin-top:0">
+      <table><thead><tr><th>Matchup</th><th>Matches</th><th>T1 Toss Wins</th><th>T2 Toss Wins</th><th>T1 Match Wins</th><th>T2 Match Wins</th></tr></thead><tbody id="h2hBody"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- ── TREND ── -->
+<div id="tab-trend" class="tab-content">
+  <div class="card">
+    <div class="ctitle">Field First % by Season (2008–2025)</div>
+    <div class="chart-box"><canvas id="trendChart"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">Toss Decision Distribution per Team</div>
+    <div class="chart-box"><canvas id="teamChart"></canvas></div>
+  </div>
+</div>
+
+<!-- ── HISTORY ── -->
+<div id="tab-history" class="tab-content">
+  <div class="card">
+    <div class="ctitle">Recent Toss Records — IPL 2025</div>
+    <div class="twrap"><table><thead><tr><th>Season</th><th>Match</th><th>Venue</th><th>Toss Winner</th><th>Decision</th><th>Match Winner</th><th>Prediction</th></tr></thead><tbody id="hBody"></tbody></table></div>
+  </div>
+</div>
+
+<!-- ── INSIGHTS ── -->
+<div id="tab-insights" class="tab-content">
+  <div class="card"><div class="ctitle">Key Statistical Findings</div><div class="igrid" id="iGrid"></div></div>
+</div>
+
+<div class="disclaimer">⚠️ Toss is a random event. All predictions are based on historical patterns from 1169 IPL matches (2008–2025).<br>Analysed with Python (Pandas + NumPy). For analytical & entertainment purposes only.</div>
+</div>
+
+<script>
+const D = {"teamStats": {"Mumbai Indians": {"tossWins": 151, "total": 277, "winPct": 54.5, "fieldPct": 64.2, "batPct": 35.8, "matchWinsWithToss": 82, "overallWins": 151, "tossMatchWinPct": 54.3}, "Chennai Super Kings": {"tossWins": 128, "total": 252, "winPct": 50.8, "fieldPct": 53.1, "batPct": 46.9, "matchWinsWithToss": 78, "overallWins": 142, "tossMatchWinPct": 60.9}, "Royal Challengers Bangalore": {"tossWins": 128, "total": 270, "winPct": 47.4, "fieldPct": 72.7, "batPct": 27.3, "matchWinsWithToss": 66, "overallWins": 132, "tossMatchWinPct": 51.6}, "Kolkata Knight Riders": {"tossWins": 128, "total": 264, "winPct": 48.5, "fieldPct": 68.8, "batPct": 31.2, "matchWinsWithToss": 71, "overallWins": 135, "tossMatchWinPct": 55.5}, "Delhi Capitals": {"tossWins": 138, "total": 267, "winPct": 51.7, "fieldPct": 69.6, "batPct": 30.4, "matchWinsWithToss": 64, "overallWins": 118, "tossMatchWinPct": 46.4}, "Punjab Kings": {"tossWins": 122, "total": 264, "winPct": 46.2, "fieldPct": 68.9, "batPct": 31.1, "matchWinsWithToss": 52, "overallWins": 119, "tossMatchWinPct": 42.6}, "Rajasthan Royals": {"tossWins": 127, "total": 235, "winPct": 54.0, "fieldPct": 65.4, "batPct": 34.6, "matchWinsWithToss": 61, "overallWins": 114, "tossMatchWinPct": 48.0}, "Sunrisers Hyderabad": {"tossWins": 95, "total": 196, "winPct": 48.5, "fieldPct": 61.1, "batPct": 38.9, "matchWinsWithToss": 41, "overallWins": 93, "tossMatchWinPct": 43.2}, "Gujarat Titans": {"tossWins": 29, "total": 60, "winPct": 48.3, "fieldPct": 79.3, "batPct": 20.7, "matchWinsWithToss": 19, "overallWins": 37, "tossMatchWinPct": 65.5}, "Lucknow Super Giants": {"tossWins": 24, "total": 58, "winPct": 41.4, "fieldPct": 70.8, "batPct": 29.2, "matchWinsWithToss": 13, "overallWins": 30, "tossMatchWinPct": 54.2}}, "venueStats": {"Arun Jaitley Stadium": {"total": 97, "field": 60, "bat": 37, "fieldPct": 61.9}, "Brabourne Stadium": {"total": 27, "field": 18, "bat": 9, "fieldPct": 66.7}, "Dr DY Patil Academy": {"total": 37, "field": 27, "bat": 10, "fieldPct": 73.0}, "Dr. Y.S. Rajasekhara Reddy ACA-VDCA Cricket Stadium": {"total": 13, "field": 8, "bat": 5, "fieldPct": 61.5}, "Dubai International Cricket Stadium": {"total": 46, "field": 27, "bat": 19, "fieldPct": 58.7}, "Eden Gardens": {"total": 100, "field": 67, "bat": 33, "fieldPct": 67.0}, "Ekana Cricket Stadium": {"total": 22, "field": 16, "bat": 6, "fieldPct": 72.7}, "Himachal Pradesh Cricket Association Stadium": {"total": 9, "field": 8, "bat": 1, "fieldPct": 88.9}, "Holkar Cricket Stadium": {"total": 9, "field": 8, "bat": 1, "fieldPct": 88.9}, "Kingsmead": {"total": 15, "field": 5, "bat": 10, "fieldPct": 33.3}, "M Chinnaswamy Stadium": {"total": 99, "field": 90, "bat": 9, "fieldPct": 90.9}, "MA Chidambaram Stadium": {"total": 91, "field": 42, "bat": 49, "fieldPct": 46.2}, "MYS Stadium Mullanpur": {"total": 10, "field": 7, "bat": 3, "fieldPct": 70.0}, "Maharashtra CA Stadium": {"total": 35, "field": 31, "bat": 4, "fieldPct": 88.6}, "Narendra Modi Stadium": {"total": 33, "field": 27, "bat": 6, "fieldPct": 81.8}, "New Wanderers Stadium": {"total": 8, "field": 6, "bat": 2, "fieldPct": 75.0}, "PCA Stadium Mohali": {"total": 56, "field": 39, "bat": 17, "fieldPct": 69.6}, "Rajiv Gandhi Intl Stadium": {"total": 83, "field": 47, "bat": 36, "fieldPct": 56.6}, "Sardar Patel Stadium, Motera": {"total": 12, "field": 6, "bat": 6, "fieldPct": 50.0}, "Saurashtra Cricket Association Stadium": {"total": 10, "field": 7, "bat": 3, "fieldPct": 70.0}, "Sawai Mansingh Stadium": {"total": 64, "field": 37, "bat": 27, "fieldPct": 57.8}, "Sharjah Cricket Stadium": {"total": 28, "field": 20, "bat": 8, "fieldPct": 71.4}, "Sheikh Zayed Stadium": {"total": 29, "field": 14, "bat": 15, "fieldPct": 48.3}, "Subrata Roy Sahara Stadium": {"total": 16, "field": 1, "bat": 15, "fieldPct": 6.2}, "SuperSport Park": {"total": 12, "field": 6, "bat": 6, "fieldPct": 50.0}, "Wankhede Stadium": {"total": 125, "field": 95, "bat": 30, "fieldPct": 76.0}, "Zayed Cricket Stadium, Abu Dhabi": {"total": 8, "field": 5, "bat": 3, "fieldPct": 62.5}}, "h2h": {"Mumbai Indians||Chennai Super Kings": {"t1TossWins": 20, "t2TossWins": 19, "t1MatchWins": 21, "t2MatchWins": 18, "total": 39}, "Mumbai Indians||Royal Challengers Bangalore": {"t1TossWins": 22, "t2TossWins": 12, "t1MatchWins": 19, "t2MatchWins": 14, "total": 34}, "Mumbai Indians||Kolkata Knight Riders": {"t1TossWins": 20, "t2TossWins": 15, "t1MatchWins": 24, "t2MatchWins": 11, "total": 35}, "Mumbai Indians||Delhi Capitals": {"t1TossWins": 15, "t2TossWins": 22, "t1MatchWins": 21, "t2MatchWins": 16, "total": 37}, "Mumbai Indians||Punjab Kings": {"t1TossWins": 21, "t2TossWins": 13, "t1MatchWins": 17, "t2MatchWins": 16, "total": 34}, "Mumbai Indians||Rajasthan Royals": {"t1TossWins": 14, "t2TossWins": 16, "t1MatchWins": 16, "t2MatchWins": 14, "total": 30}, "Mumbai Indians||Sunrisers Hyderabad": {"t1TossWins": 17, "t2TossWins": 8, "t1MatchWins": 14, "t2MatchWins": 10, "total": 25}, "Mumbai Indians||Gujarat Titans": {"t1TossWins": 5, "t2TossWins": 3, "t1MatchWins": 3, "t2MatchWins": 5, "total": 8}, "Mumbai Indians||Lucknow Super Giants": {"t1TossWins": 6, "t2TossWins": 2, "t1MatchWins": 2, "t2MatchWins": 6, "total": 8}, "Chennai Super Kings||Royal Challengers Bangalore": {"t1TossWins": 23, "t2TossWins": 11, "t1MatchWins": 21, "t2MatchWins": 13, "total": 34}, "Chennai Super Kings||Kolkata Knight Riders": {"t1TossWins": 14, "t2TossWins": 17, "t1MatchWins": 20, "t2MatchWins": 11, "total": 31}, "Chennai Super Kings||Delhi Capitals": {"t1TossWins": 17, "t2TossWins": 14, "t1MatchWins": 19, "t2MatchWins": 12, "total": 31}, "Chennai Super Kings||Punjab Kings": {"t1TossWins": 19, "t2TossWins": 13, "t1MatchWins": 16, "t2MatchWins": 15, "total": 32}, "Chennai Super Kings||Rajasthan Royals": {"t1TossWins": 12, "t2TossWins": 19, "t1MatchWins": 16, "t2MatchWins": 15, "total": 31}, "Chennai Super Kings||Sunrisers Hyderabad": {"t1TossWins": 10, "t2TossWins": 12, "t1MatchWins": 15, "t2MatchWins": 7, "total": 22}, "Chennai Super Kings||Gujarat Titans": {"t1TossWins": 4, "t2TossWins": 4, "t1MatchWins": 4, "t2MatchWins": 4, "total": 8}, "Chennai Super Kings||Lucknow Super Giants": {"t1TossWins": 2, "t2TossWins": 4, "t1MatchWins": 2, "t2MatchWins": 3, "total": 6}, "Royal Challengers Bangalore||Kolkata Knight Riders": {"t1TossWins": 22, "t2TossWins": 13, "t1MatchWins": 15, "t2MatchWins": 20, "total": 35}, "Royal Challengers Bangalore||Delhi Capitals": {"t1TossWins": 17, "t2TossWins": 16, "t1MatchWins": 19, "t2MatchWins": 12, "total": 33}, "Royal Challengers Bangalore||Punjab Kings": {"t1TossWins": 19, "t2TossWins": 18, "t1MatchWins": 19, "t2MatchWins": 18, "total": 37}, "Royal Challengers Bangalore||Rajasthan Royals": {"t1TossWins": 15, "t2TossWins": 18, "t1MatchWins": 17, "t2MatchWins": 14, "total": 33}, "Royal Challengers Bangalore||Sunrisers Hyderabad": {"t1TossWins": 14, "t2TossWins": 11, "t1MatchWins": 11, "t2MatchWins": 13, "total": 25}, "Royal Challengers Bangalore||Gujarat Titans": {"t1TossWins": 3, "t2TossWins": 3, "t1MatchWins": 3, "t2MatchWins": 3, "total": 6}, "Royal Challengers Bangalore||Lucknow Super Giants": {"t1TossWins": 3, "t2TossWins": 3, "t1MatchWins": 4, "t2MatchWins": 2, "total": 6}, "Kolkata Knight Riders||Delhi Capitals": {"t1TossWins": 18, "t2TossWins": 16, "t1MatchWins": 19, "t2MatchWins": 14, "total": 34}, "Kolkata Knight Riders||Punjab Kings": {"t1TossWins": 19, "t2TossWins": 16, "t1MatchWins": 21, "t2MatchWins": 13, "total": 35}, "Kolkata Knight Riders||Rajasthan Royals": {"t1TossWins": 14, "t2TossWins": 16, "t1MatchWins": 16, "t2MatchWins": 12, "total": 30}, "Kolkata Knight Riders||Sunrisers Hyderabad": {"t1TossWins": 12, "t2TossWins": 18, "t1MatchWins": 19, "t2MatchWins": 10, "total": 30}, "Kolkata Knight Riders||Gujarat Titans": {"t1TossWins": 1, "t2TossWins": 3, "t1MatchWins": 1, "t2MatchWins": 3, "total": 4}, "Kolkata Knight Riders||Lucknow Super Giants": {"t1TossWins": 4, "t2TossWins": 2, "t1MatchWins": 2, "t2MatchWins": 4, "total": 6}, "Delhi Capitals||Punjab Kings": {"t1TossWins": 21, "t2TossWins": 14, "t1MatchWins": 16, "t2MatchWins": 17, "total": 35}, "Delhi Capitals||Rajasthan Royals": {"t1TossWins": 17, "t2TossWins": 13, "t1MatchWins": 14, "t2MatchWins": 15, "total": 30}, "Delhi Capitals||Sunrisers Hyderabad": {"t1TossWins": 15, "t2TossWins": 11, "t1MatchWins": 11, "t2MatchWins": 13, "total": 26}, "Delhi Capitals||Gujarat Titans": {"t1TossWins": 3, "t2TossWins": 4, "t1MatchWins": 3, "t2MatchWins": 4, "total": 7}, "Delhi Capitals||Lucknow Super Giants": {"t1TossWins": 3, "t2TossWins": 4, "t1MatchWins": 4, "t2MatchWins": 3, "total": 7}, "Punjab Kings||Rajasthan Royals": {"t1TossWins": 14, "t2TossWins": 16, "t1MatchWins": 12, "t2MatchWins": 17, "total": 30}, "Punjab Kings||Sunrisers Hyderabad": {"t1TossWins": 15, "t2TossWins": 9, "t1MatchWins": 7, "t2MatchWins": 17, "total": 24}, "Punjab Kings||Gujarat Titans": {"t1TossWins": 2, "t2TossWins": 4, "t1MatchWins": 3, "t2MatchWins": 3, "total": 6}, "Punjab Kings||Lucknow Super Giants": {"t1TossWins": 4, "t2TossWins": 2, "t1MatchWins": 3, "t2MatchWins": 3, "total": 6}, "Rajasthan Royals||Sunrisers Hyderabad": {"t1TossWins": 10, "t2TossWins": 11, "t1MatchWins": 9, "t2MatchWins": 12, "total": 21}, "Rajasthan Royals||Gujarat Titans": {"t1TossWins": 6, "t2TossWins": 2, "t1MatchWins": 2, "t2MatchWins": 6, "total": 8}, "Rajasthan Royals||Lucknow Super Giants": {"t1TossWins": 4, "t2TossWins": 2, "t1MatchWins": 4, "t2MatchWins": 2, "total": 6}, "Sunrisers Hyderabad||Gujarat Titans": {"t1TossWins": 4, "t2TossWins": 2, "t1MatchWins": 1, "t2MatchWins": 5, "total": 6}, "Sunrisers Hyderabad||Lucknow Super Giants": {"t1TossWins": 4, "t2TossWins": 2, "t1MatchWins": 2, "t2MatchWins": 4, "total": 6}, "Gujarat Titans||Lucknow Super Giants": {"t1TossWins": 4, "t2TossWins": 3, "t1MatchWins": 4, "t2MatchWins": 3, "total": 7}}, "seasonTrend": [{"season": 1, "year": 2008, "total": 58, "fieldPct": 55.2}, {"season": 2, "year": 2009, "total": 57, "fieldPct": 38.6}, {"season": 3, "year": 2010, "total": 60, "fieldPct": 35.0}, {"season": 4, "year": 2011, "total": 73, "fieldPct": 65.8}, {"season": 5, "year": 2012, "total": 74, "fieldPct": 50.0}, {"season": 6, "year": 2013, "total": 76, "fieldPct": 40.8}, {"season": 7, "year": 2014, "total": 60, "fieldPct": 68.3}, {"season": 8, "year": 2015, "total": 59, "fieldPct": 57.6}, {"season": 9, "year": 2016, "total": 60, "fieldPct": 81.7}, {"season": 10, "year": 2017, "total": 59, "fieldPct": 81.4}, {"season": 11, "year": 2018, "total": 60, "fieldPct": 83.3}, {"season": 12, "year": 2019, "total": 60, "fieldPct": 83.3}, {"season": 13, "year": 2020, "total": 60, "fieldPct": 55.0}, {"season": 14, "year": 2021, "total": 60, "fieldPct": 73.3}, {"season": 15, "year": 2022, "total": 74, "fieldPct": 79.7}, {"season": 16, "year": 2023, "total": 74, "fieldPct": 71.6}, {"season": 17, "year": 2024, "total": 71, "fieldPct": 73.2}, {"season": 18, "year": 2025, "total": 74, "fieldPct": 81.1}], "tossAdvantage": 51.6, "teamVenue": {"Mumbai Indians||Arun Jaitley Stadium": {"fieldPct": 77.8, "total": 9}, "Mumbai Indians||Brabourne Stadium": {"fieldPct": 42.9, "total": 7}, "Mumbai Indians||Dr DY Patil Academy": {"fieldPct": 80.0, "total": 5}, "Mumbai Indians||Dubai International Cricket Stadium": {"fieldPct": 66.7, "total": 6}, "Mumbai Indians||Eden Gardens": {"fieldPct": 57.1, "total": 7}, "Mumbai Indians||M Chinnaswamy Stadium": {"fieldPct": 100.0, "total": 9}, "Mumbai Indians||MA Chidambaram Stadium": {"fieldPct": 42.9, "total": 7}, "Mumbai Indians||Maharashtra CA Stadium": {"fieldPct": 100.0, "total": 3}, "Mumbai Indians||Narendra Modi Stadium": {"fieldPct": 100.0, "total": 4}, "Mumbai Indians||PCA Stadium Mohali": {"fieldPct": 60.0, "total": 5}, "Mumbai Indians||Rajiv Gandhi Intl Stadium": {"fieldPct": 33.3, "total": 6}, "Mumbai Indians||Sharjah Cricket Stadium": {"fieldPct": 50.0, "total": 4}, "Mumbai Indians||Sheikh Zayed Stadium": {"fieldPct": 33.3, "total": 3}, "Mumbai Indians||St George's Park": {"fieldPct": 0.0, "total": 3}, "Mumbai Indians||Wankhede Stadium": {"fieldPct": 74.1, "total": 54}, "Chennai Super Kings||Arun Jaitley Stadium": {"fieldPct": 50.0, "total": 6}, "Chennai Super Kings||Brabourne Stadium": {"fieldPct": 66.7, "total": 3}, "Chennai Super Kings||Dr DY Patil Academy": {"fieldPct": 33.3, "total": 3}, "Chennai Super Kings||Dubai International Cricket Stadium": {"fieldPct": 60.0, "total": 5}, "Chennai Super Kings||Eden Gardens": {"fieldPct": 60.0, "total": 5}, "Chennai Super Kings||JSCA International Stadium Complex": {"fieldPct": 33.3, "total": 3}, "Chennai Super Kings||M Chinnaswamy Stadium": {"fieldPct": 87.5, "total": 8}, "Chennai Super Kings||MA Chidambaram Stadium": {"fieldPct": 35.9, "total": 39}, "Chennai Super Kings||Maharashtra CA Stadium": {"fieldPct": 100.0, "total": 4}, "Chennai Super Kings||Narendra Modi Stadium": {"fieldPct": 66.7, "total": 3}, "Chennai Super Kings||PCA Stadium Mohali": {"fieldPct": 66.7, "total": 3}, "Chennai Super Kings||Sawai Mansingh Stadium": {"fieldPct": 50.0, "total": 4}, "Chennai Super Kings||Sharjah Cricket Stadium": {"fieldPct": 75.0, "total": 4}, "Chennai Super Kings||Sheikh Zayed Stadium": {"fieldPct": 40.0, "total": 5}, "Chennai Super Kings||Wankhede Stadium": {"fieldPct": 84.6, "total": 13}, "Royal Challengers Bangalore||Arun Jaitley Stadium": {"fieldPct": 71.4, "total": 7}, "Royal Challengers Bangalore||Dubai International Cricket Stadium": {"fieldPct": 71.4, "total": 7}, "Royal Challengers Bangalore||Eden Gardens": {"fieldPct": 100.0, "total": 8}, "Royal Challengers Bangalore||Ekana Cricket Stadium": {"fieldPct": 66.7, "total": 3}, "Royal Challengers Bangalore||M Chinnaswamy Stadium": {"fieldPct": 94.4, "total": 36}, "Royal Challengers Bangalore||MA Chidambaram Stadium": {"fieldPct": 16.7, "total": 6}, "Royal Challengers Bangalore||Maharashtra CA Stadium": {"fieldPct": 75.0, "total": 4}, "Royal Challengers Bangalore||PCA Stadium Mohali": {"fieldPct": 75.0, "total": 4}, "Royal Challengers Bangalore||Rajiv Gandhi Intl Stadium": {"fieldPct": 70.0, "total": 10}, "Royal Challengers Bangalore||Sawai Mansingh Stadium": {"fieldPct": 75.0, "total": 4}, "Royal Challengers Bangalore||Sharjah Cricket Stadium": {"fieldPct": 33.3, "total": 6}, "Royal Challengers Bangalore||Wankhede Stadium": {"fieldPct": 62.5, "total": 8}, "Kolkata Knight Riders||Arun Jaitley Stadium": {"fieldPct": 100.0, "total": 4}, "Kolkata Knight Riders||Barabati Stadium": {"fieldPct": 100.0, "total": 3}, "Kolkata Knight Riders||Brabourne Stadium": {"fieldPct": 66.7, "total": 3}, "Kolkata Knight Riders||Eden Gardens": {"fieldPct": 62.8, "total": 43}, "Kolkata Knight Riders||Kingsmead": {"fieldPct": 50.0, "total": 4}, "Kolkata Knight Riders||M Chinnaswamy Stadium": {"fieldPct": 100.0, "total": 7}, "Kolkata Knight Riders||MA Chidambaram Stadium": {"fieldPct": 66.7, "total": 6}, "Kolkata Knight Riders||Maharashtra CA Stadium": {"fieldPct": 83.3, "total": 6}, "Kolkata Knight Riders||PCA Stadium Mohali": {"fieldPct": 80.0, "total": 5}, "Kolkata Knight Riders||Rajiv Gandhi Intl Stadium": {"fieldPct": 25.0, "total": 4}, "Kolkata Knight Riders||Sawai Mansingh Stadium": {"fieldPct": 100.0, "total": 5}, "Kolkata Knight Riders||Sharjah Cricket Stadium": {"fieldPct": 100.0, "total": 3}, "Kolkata Knight Riders||Sheikh Zayed Stadium": {"fieldPct": 28.6, "total": 7}, "Kolkata Knight Riders||Subrata Roy Sahara Stadium": {"fieldPct": 0.0, "total": 3}, "Kolkata Knight Riders||Wankhede Stadium": {"fieldPct": 100.0, "total": 6}, "Delhi Capitals||Arun Jaitley Stadium": {"fieldPct": 52.5, "total": 40}, "Delhi Capitals||Brabourne Stadium": {"fieldPct": 100.0, "total": 3}, "Delhi Capitals||Dr DY Patil Academy": {"fieldPct": 100.0, "total": 4}, "Delhi Capitals||Dr. Y.S. Rajasekhara Reddy ACA-VDCA Cricket Stadium": {"fieldPct": 66.7, "total": 3}, "Delhi Capitals||Dubai International Cricket Stadium": {"fieldPct": 50.0, "total": 6}, "Delhi Capitals||Eden Gardens": {"fieldPct": 75.0, "total": 4}, "Delhi Capitals||Himachal Pradesh Cricket Association Stadium": {"fieldPct": 100.0, "total": 3}, "Delhi Capitals||M Chinnaswamy Stadium": {"fieldPct": 100.0, "total": 8}, "Delhi Capitals||MA Chidambaram Stadium": {"fieldPct": 60.0, "total": 5}, "Delhi Capitals||Narendra Modi Stadium": {"fieldPct": 80.0, "total": 5}, "Delhi Capitals||New Wanderers Stadium": {"fieldPct": 66.7, "total": 3}, "Delhi Capitals||PCA Stadium Mohali": {"fieldPct": 75.0, "total": 4}, "Delhi Capitals||Rajiv Gandhi Intl Stadium": {"fieldPct": 40.0, "total": 5}, "Delhi Capitals||Sawai Mansingh Stadium": {"fieldPct": 66.7, "total": 6}, "Delhi Capitals||Sheikh Zayed Stadium": {"fieldPct": 60.0, "total": 5}, "Delhi Capitals||SuperSport Park": {"fieldPct": 66.7, "total": 3}, "Delhi Capitals||Wankhede Stadium": {"fieldPct": 92.9, "total": 14}, "Punjab Kings||Arun Jaitley Stadium": {"fieldPct": 75.0, "total": 4}, "Punjab Kings||Dr DY Patil Academy": {"fieldPct": 66.7, "total": 3}, "Punjab Kings||Dubai International Cricket Stadium": {"fieldPct": 83.3, "total": 6}, "Punjab Kings||Eden Gardens": {"fieldPct": 50.0, "total": 10}, "Punjab Kings||HPCA Stadium Dharamsala": {"fieldPct": 75.0, "total": 4}, "Punjab Kings||Himachal Pradesh Cricket Association Stadium": {"fieldPct": 66.7, "total": 3}, "Punjab Kings||Holkar Cricket Stadium": {"fieldPct": 100.0, "total": 4}, "Punjab Kings||M Chinnaswamy Stadium": {"fieldPct": 88.9, "total": 9}, "Punjab Kings||MA Chidambaram Stadium": {"fieldPct": 66.7, "total": 6}, "Punjab Kings||MYS Stadium Mullanpur": {"fieldPct": 57.1, "total": 7}, "Punjab Kings||Maharashtra CA Stadium": {"fieldPct": 66.7, "total": 3}, "Punjab Kings||Narendra Modi Stadium": {"fieldPct": 100.0, "total": 3}, "Punjab Kings||PCA Stadium Mohali": {"fieldPct": 68.0, "total": 25}, "Punjab Kings||Rajiv Gandhi Intl Stadium": {"fieldPct": 66.7, "total": 9}, "Punjab Kings||Sawai Mansingh Stadium": {"fieldPct": 40.0, "total": 5}, "Punjab Kings||Wankhede Stadium": {"fieldPct": 40.0, "total": 5}, "Rajasthan Royals||Arun Jaitley Stadium": {"fieldPct": 66.7, "total": 9}, "Rajasthan Royals||Brabourne Stadium": {"fieldPct": 33.3, "total": 3}, "Rajasthan Royals||Dubai International Cricket Stadium": {"fieldPct": 60.0, "total": 5}, "Rajasthan Royals||Eden Gardens": {"fieldPct": 55.6, "total": 9}, "Rajasthan Royals||M Chinnaswamy Stadium": {"fieldPct": 83.3, "total": 6}, "Rajasthan Royals||MA Chidambaram Stadium": {"fieldPct": 28.6, "total": 7}, "Rajasthan Royals||Narendra Modi Stadium": {"fieldPct": 80.0, "total": 5}, "Rajasthan Royals||PCA Stadium Mohali": {"fieldPct": 83.3, "total": 6}, "Rajasthan Royals||Rajiv Gandhi Intl Stadium": {"fieldPct": 60.0, "total": 5}, "Rajasthan Royals||Sardar Patel Stadium, Motera": {"fieldPct": 33.3, "total": 3}, "Rajasthan Royals||Sawai Mansingh Stadium": {"fieldPct": 62.5, "total": 32}, "Rajasthan Royals||Sharjah Cricket Stadium": {"fieldPct": 100.0, "total": 3}, "Rajasthan Royals||Sheikh Zayed Stadium": {"fieldPct": 60.0, "total": 5}, "Rajasthan Royals||Wankhede Stadium": {"fieldPct": 90.9, "total": 11}, "Sunrisers Hyderabad||Arun Jaitley Stadium": {"fieldPct": 50.0, "total": 8}, "Sunrisers Hyderabad||Brabourne Stadium": {"fieldPct": 100.0, "total": 3}, "Sunrisers Hyderabad||Dr DY Patil Academy": {"fieldPct": 100.0, "total": 4}, "Sunrisers Hyderabad||Dubai International Cricket Stadium": {"fieldPct": 33.3, "total": 9}, "Sunrisers Hyderabad||Eden Gardens": {"fieldPct": 100.0, "total": 6}, "Sunrisers Hyderabad||M Chinnaswamy Stadium": {"fieldPct": 60.0, "total": 5}, "Sunrisers Hyderabad||MA Chidambaram Stadium": {"fieldPct": 66.7, "total": 6}, "Sunrisers Hyderabad||Narendra Modi Stadium": {"fieldPct": 50.0, "total": 4}, "Sunrisers Hyderabad||Rajiv Gandhi Intl Stadium": {"fieldPct": 60.7, "total": 28}, "Sunrisers Hyderabad||Sharjah Cricket Stadium": {"fieldPct": 80.0, "total": 5}, "Sunrisers Hyderabad||Sheikh Zayed Stadium": {"fieldPct": 66.7, "total": 3}, "Gujarat Titans||Arun Jaitley Stadium": {"fieldPct": 100.0, "total": 3}, "Gujarat Titans||Narendra Modi Stadium": {"fieldPct": 80.0, "total": 5}, "Gujarat Titans||Wankhede Stadium": {"fieldPct": 80.0, "total": 5}, "Lucknow Super Giants||Dr DY Patil Academy": {"fieldPct": 66.7, "total": 3}, "Lucknow Super Giants||Ekana Cricket Stadium": {"fieldPct": 57.1, "total": 7}, "Lucknow Super Giants||Wankhede Stadium": {"fieldPct": 66.7, "total": 3}}, "recent": [{"season": "IPL 18", "match": "Royal Challengers Bangalore vs Punjab Kings", "venue": "Narendra Modi Stadium", "tossWinner": "Punjab Kings", "decision": "Field", "matchWinner": "Royal Challengers Bangalore", "hit": false}, {"season": "IPL 18", "match": "Mumbai Indians vs Punjab Kings", "venue": "Narendra Modi Stadium", "tossWinner": "Punjab Kings", "decision": "Field", "matchWinner": "Punjab Kings", "hit": true}, {"season": "IPL 18", "match": "Mumbai Indians vs Gujarat Titans", "venue": "Maharaja Yadavindra Singh Internat", "tossWinner": "Mumbai Indians", "decision": "Bat", "matchWinner": "Mumbai Indians", "hit": true}, {"season": "IPL 18", "match": "Punjab Kings vs Royal Challengers Bangalore", "venue": "MYS Stadium Mullanpur", "tossWinner": "Royal Challengers Bangalore", "decision": "Field", "matchWinner": "Royal Challengers Bangalore", "hit": true}, {"season": "IPL 18", "match": "Lucknow Super Giants vs Royal Challengers Bangalore", "venue": "Ekana Cricket Stadium", "tossWinner": "Royal Challengers Bangalore", "decision": "Field", "matchWinner": "Royal Challengers Bangalore", "hit": true}, {"season": "IPL 18", "match": "Mumbai Indians vs Punjab Kings", "venue": "Sawai Mansingh Stadium", "tossWinner": "Punjab Kings", "decision": "Field", "matchWinner": "Punjab Kings", "hit": true}, {"season": "IPL 18", "match": "Chennai Super Kings vs Gujarat Titans", "venue": "Narendra Modi Stadium", "tossWinner": "Chennai Super Kings", "decision": "Bat", "matchWinner": "Chennai Super Kings", "hit": true}, {"season": "IPL 18", "match": "Sunrisers Hyderabad vs Kolkata Knight Riders", "venue": "Arun Jaitley Stadium", "tossWinner": "Sunrisers Hyderabad", "decision": "Bat", "matchWinner": "Sunrisers Hyderabad", "hit": true}, {"season": "IPL 18", "match": "Punjab Kings vs Delhi Capitals", "venue": "Sawai Mansingh Stadium", "tossWinner": "Delhi Capitals", "decision": "Field", "matchWinner": "Delhi Capitals", "hit": true}, {"season": "IPL 18", "match": "Sunrisers Hyderabad vs Royal Challengers Bangalore", "venue": "Ekana Cricket Stadium", "tossWinner": "Royal Challengers Bangalore", "decision": "Field", "matchWinner": "Sunrisers Hyderabad", "hit": false}, {"season": "IPL 18", "match": "Lucknow Super Giants vs Gujarat Titans", "venue": "Narendra Modi Stadium", "tossWinner": "Gujarat Titans", "decision": "Field", "matchWinner": "Lucknow Super Giants", "hit": false}, {"season": "IPL 18", "match": "Mumbai Indians vs Delhi Capitals", "venue": "Wankhede Stadium", "tossWinner": "Delhi Capitals", "decision": "Field", "matchWinner": "Mumbai Indians", "hit": false}, {"season": "IPL 18", "match": "Chennai Super Kings vs Rajasthan Royals", "venue": "Arun Jaitley Stadium", "tossWinner": "Rajasthan Royals", "decision": "Field", "matchWinner": "Rajasthan Royals", "hit": true}, {"season": "IPL 18", "match": "Lucknow Super Giants vs Sunrisers Hyderabad", "venue": "Ekana Cricket Stadium", "tossWinner": "Sunrisers Hyderabad", "decision": "Field", "matchWinner": "Sunrisers Hyderabad", "hit": true}, {"season": "IPL 18", "match": "Punjab Kings vs Rajasthan Royals", "venue": "Sawai Mansingh Stadium", "tossWinner": "Punjab Kings", "decision": "Bat", "matchWinner": "Punjab Kings", "hit": true}, {"season": "IPL 18", "match": "Delhi Capitals vs Gujarat Titans", "venue": "Arun Jaitley Stadium", "tossWinner": "Gujarat Titans", "decision": "Field", "matchWinner": "Gujarat Titans", "hit": true}, {"season": "IPL 18", "match": "Punjab Kings vs Delhi Capitals", "venue": "HPCA Stadium Dharamsala", "tossWinner": "Punjab Kings", "decision": "Bat", "matchWinner": "\u2014", "hit": false}, {"season": "IPL 18", "match": "Kolkata Knight Riders vs Chennai Super Kings", "venue": "Eden Gardens", "tossWinner": "Kolkata Knight Riders", "decision": "Bat", "matchWinner": "Chennai Super Kings", "hit": false}, {"season": "IPL 18", "match": "Mumbai Indians vs Gujarat Titans", "venue": "Wankhede Stadium", "tossWinner": "Gujarat Titans", "decision": "Field", "matchWinner": "Gujarat Titans", "hit": true}, {"season": "IPL 18", "match": "Delhi Capitals vs Sunrisers Hyderabad", "venue": "Rajiv Gandhi Intl Stadium", "tossWinner": "Sunrisers Hyderabad", "decision": "Field", "matchWinner": "\u2014", "hit": false}, {"season": "IPL 18", "match": "Kolkata Knight Riders vs Rajasthan Royals", "venue": "Eden Gardens", "tossWinner": "Kolkata Knight Riders", "decision": "Bat", "matchWinner": "Kolkata Knight Riders", "hit": true}, {"season": "IPL 18", "match": "Punjab Kings vs Lucknow Super Giants", "venue": "HPCA Stadium Dharamsala", "tossWinner": "Lucknow Super Giants", "decision": "Field", "matchWinner": "Punjab Kings", "hit": false}, {"season": "IPL 18", "match": "Royal Challengers Bangalore vs Chennai Super Kings", "venue": "M Chinnaswamy Stadium", "tossWinner": "Chennai Super Kings", "decision": "Field", "matchWinner": "Royal Challengers Bangalore", "hit": false}, {"season": "IPL 18", "match": "Gujarat Titans vs Sunrisers Hyderabad", "venue": "Narendra Modi Stadium", "tossWinner": "Sunrisers Hyderabad", "decision": "Field", "matchWinner": "Gujarat Titans", "hit": false}, {"season": "IPL 18", "match": "Mumbai Indians vs Rajasthan Royals", "venue": "Sawai Mansingh Stadium", "tossWinner": "Rajasthan Royals", "decision": "Field", "matchWinner": "Mumbai Indians", "hit": false}], "totalMatches": 1169, "totalSeasons": 18};
+
+const EMOJI = {"Mumbai Indians":"🔵","Chennai Super Kings":"🟡","Royal Challengers Bangalore":"🔴","Kolkata Knight Riders":"🟣","Delhi Capitals":"⚫","Punjab Kings":"🔴","Rajasthan Royals":"🩷","Sunrisers Hyderabad":"🟠","Gujarat Titans":"💙","Lucknow Super Giants":"🩵"};
+const TEAMS = Object.keys(D.teamStats);
+
+// ── TABS ──
+function goTab(n){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    const ns=['predict','teams','venues','h2h','trend','history','insights'];
+    t.classList.toggle('on',ns[i]===n);
+  });
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('on'));
+  document.getElementById('tab-'+n).classList.add('on');
+  if(n==='trend') drawCharts();
+}
+
+// ── INIT ──
+function init(){
+  ['t1','t2','h2hT1','h2hT2'].forEach(id=>{
+    const s=document.getElementById(id);
+    TEAMS.forEach(t=>{
+      const o=document.createElement('option');
+      o.value=t; o.textContent=EMOJI[t]+' '+t;
+      s.appendChild(o);
+    });
+  });
+  const vs=document.getElementById('venue');
+  Object.entries(D.venueStats).sort((a,b)=>b[1].total-a[1].total).forEach(([v])=>{
+    const o=document.createElement('option'); o.value=v; o.textContent=v;
+    vs.appendChild(o);
+  });
+  buildTeams(); buildVenues(); buildH2HTable(); buildHistory(); buildInsights();
+  document.getElementById('h2hT1').addEventListener('change',updateH2H);
+  document.getElementById('h2hT2').addEventListener('change',updateH2H);
+}
+
+// ── PREDICT ──
+function predict(){
+  const t1=document.getElementById('t1').value;
+  const t2=document.getElementById('t2').value;
+  const venue=document.getElementById('venue').value;
+  if(!t1||!t2||!venue){alert('Please select both teams and a venue!');return;}
+  if(t1===t2){alert('Please choose two different teams!');return;}
+
+  const d1=D.teamStats[t1], d2=D.teamStats[t2];
+  const vd=D.venueStats[venue]||{fieldPct:65,total:10};
+
+  // Toss winner: weighted probability from historical win%
+  const p1=d1.winPct/100, p2=d2.winPct/100, norm1=p1/(p1+p2);
+  const winner=Math.random()<norm1?t1:t2;
+  const winnerPct=winner===t1?Math.round(norm1*100):Math.round((1-norm1)*100);
+
+  // Decision: team-specific venue data if available, else team+venue weighted average
+  const wd=D.teamStats[winner];
+  const tvKey=winner+'||'+venue;
+  let combinedField;
+  if(D.teamVenue[tvKey]&&D.teamVenue[tvKey].total>=3){
+    combinedField=Math.round(D.teamVenue[tvKey].fieldPct*0.6+vd.fieldPct*0.4);
+  } else {
+    combinedField=Math.round(wd.fieldPct*0.55+vd.fieldPct*0.45);
+  }
+  const dec=combinedField>=50?'FIELD FIRST':'BAT FIRST';
+  const decConf=combinedField>=50?combinedField:100-combinedField;
+
+  // Match win probability (based on toss match win %)
+  const wd2=D.teamStats[winner];
+  const loser=winner===t1?t2:t1;
+  const ld=D.teamStats[loser];
+  const winnerMatchPct=wd2.tossMatchWinPct;
+  const loserMatchPct=100-winnerMatchPct;
+
+  document.getElementById('rWin').textContent=winner;
+  document.getElementById('rDec').textContent=dec;
+  document.getElementById('muTxt').textContent=t1+' · VS · '+t2;
+  document.getElementById('rWinTxt').textContent=winnerPct+'% historical toss win rate';
+  document.getElementById('rDecTxt').textContent=decConf+'% tendency at '+venue.split(' ').slice(0,3).join(' ');
+
+  const coin=document.getElementById('coinEl');
+  coin.style.animation='none'; void coin.offsetWidth; coin.style.animation='spin3d .8s ease';
+
+  setTimeout(()=>{
+    document.getElementById('rWinBar').style.width=winnerPct+'%';
+    document.getElementById('rDecBar').style.width=decConf+'%';
+  },100);
+
+  // H2H strip
+  const key1=t1+'||'+t2, key2=t2+'||'+t1;
+  const h=D.h2h[key1]||D.h2h[key2];
+  if(h){
+    const flip=D.h2h[key2]&&!D.h2h[key1];
+    document.getElementById('h2hN1').textContent=t1.split(' ').map(w=>w[0]).join('');
+    document.getElementById('h2hN2').textContent=t2.split(' ').map(w=>w[0]).join('');
+    document.getElementById('h2hV1').textContent=flip?h.t2TossWins:h.t1TossWins;
+    document.getElementById('h2hV2').textContent=flip?h.t1TossWins:h.t2TossWins;
+    document.getElementById('h2hEl').style.display='grid';
+  }
+
+  // Match win prediction
+  document.getElementById('mwCard').style.display='block';
+  document.getElementById('mwContent').innerHTML=`
+    <div class="mw-row"><span class="mw-team">${EMOJI[winner]} ${winner}</span><span class="mw-pct">${winnerMatchPct}%</span></div>
+    <div class="mw-bar-wrap"><div class="mw-bar" style="width:${winnerMatchPct}%"></div></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:6px;font-family:'IBM Plex Mono',monospace">
+      When ${winner.split(' ').slice(-1)[0]} wins toss → wins match ${winnerMatchPct}% of the time (${wd2.matchWinsWithToss}/${wd2.tossWins} matches)
+    </div>`;
+
+  // Venue fact
+  const vf=document.getElementById('vfact');
+  vf.style.display='block';
+  vf.textContent='📍 '+venue+' — Teams chose FIELD FIRST in '+vd.fieldPct+'% of '+vd.total+' matches. '+(vd.fieldPct>=70?'Strong dew factor venue.':vd.fieldPct<=45?'Batters paradise — bat-first preferred!':'Balanced conditions here.');
+
+  document.getElementById('resWrap').classList.add('show');
+  document.getElementById('resWrap').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ── TEAMS TAB ──
+function buildTeams(){
+  TEAMS.forEach(t=>{
+    const d=D.teamStats[t];
+    const wp=d.winPct, fp=d.fieldPct, tp=d.tossMatchWinPct;
+    const wc=wp>=52?'var(--green)':wp>=49?'var(--gold)':'var(--red)';
+    const fc=fp>=70?'var(--green)':fp>=55?'var(--gold)':'var(--cyan)';
+    const tc=tp>=55?'var(--green)':tp>=48?'var(--gold)':'var(--red)';
+    const short=t.split(' ').slice(-1)[0];
+    document.getElementById('tgWin').innerHTML+=`<div class="tcell"><div class="tname">${EMOJI[t]} ${short}</div><div class="tpct" style="color:${wc}">${wp}%</div><div class="tbar"><div class="tbar-f" style="width:${wp}%;background:${wc}"></div></div><div class="tsmall">${d.tossWins}/${d.total}</div></div>`;
+    document.getElementById('tgField').innerHTML+=`<div class="tcell"><div class="tname">${EMOJI[t]} ${short}</div><div class="tpct" style="color:${fc}">${fp}%</div><div class="tbar"><div class="tbar-f" style="width:${fp}%;background:${fc}"></div></div><div class="tsmall">field first</div></div>`;
+    document.getElementById('tgTossAdv').innerHTML+=`<div class="tcell"><div class="tname">${EMOJI[t]} ${short}</div><div class="tpct" style="color:${tc}">${tp}%</div><div class="tbar"><div class="tbar-f" style="width:${tp}%;background:${tc}"></div></div><div class="tsmall">${d.matchWinsWithToss}/${d.tossWins} matches</div></div>`;
+  });
+}
+
+// ── VENUES TAB ──
+let allVenueRows=[];
+function buildVenues(){
+  allVenueRows=[];
+  Object.entries(D.venueStats).sort((a,b)=>b[1].total-a[1].total).forEach(([v,d])=>{
+    const fp=d.fieldPct,cls=fp>=70?'hi':fp<=45?'lo':'mid';
+    const trend=fp>=70?'⬆️ Field Heavy':fp<=45?'⬇️ Bat Friendly':'↔️ Balanced';
+    allVenueRows.push({v,d,fp,cls,trend});
+  });
+  renderVenues(allVenueRows);
+}
+function renderVenues(rows){
+  const tb=document.getElementById('vBody'); tb.innerHTML='';
+  rows.forEach(({v,d,fp,cls,trend})=>{
+    tb.innerHTML+=`<tr><td style="font-weight:700;font-size:13px">${v}</td><td style="color:var(--muted)">${d.total}</td><td class="pct ${cls}">${fp}%</td><td class="pct" style="color:var(--muted)">${(100-fp).toFixed(1)}%</td><td style="font-size:12px">${trend}</td></tr>`;
+  });
+}
+function filterVenues(){
+  const q=document.getElementById('venueSearch').value.toLowerCase();
+  renderVenues(allVenueRows.filter(r=>r.v.toLowerCase().includes(q)));
+}
+
+// ── H2H TAB ──
+function buildH2HTable(){
+  const tb=document.getElementById('h2hBody'); tb.innerHTML='';
+  Object.entries(D.h2h).sort((a,b)=>b[1].total-a[1].total).slice(0,20).forEach(([k,d])=>{
+    const [t1,t2]=k.split('||');
+    const sh1=t1.split(' ').slice(-1)[0], sh2=t2.split(' ').slice(-1)[0];
+    tb.innerHTML+=`<tr><td style="font-weight:700;font-size:13px">${sh1} vs ${sh2}</td><td style="color:var(--muted)">${d.total}</td><td><span class="pill win">${d.t1TossWins}</span></td><td><span class="pill win">${d.t2TossWins}</span></td><td style="color:var(--green);font-weight:700">${d.t1MatchWins}</td><td style="color:var(--green);font-weight:700">${d.t2MatchWins}</td></tr>`;
+  });
+}
+function updateH2H(){
+  const t1=document.getElementById('h2hT1').value;
+  const t2=document.getElementById('h2hT2').value;
+  if(!t1||!t2||t1===t2){document.getElementById('h2hResult').style.display='none';return;}
+  const key1=t1+'||'+t2, key2=t2+'||'+t1;
+  const h=D.h2h[key1]||D.h2h[key2];
+  if(!h){document.getElementById('h2hResult').style.display='none';return;}
+  const flip=D.h2h[key2]&&!D.h2h[key1];
+  const tw1=flip?h.t2TossWins:h.t1TossWins, tw2=flip?h.t1TossWins:h.t2TossWins;
+  const mw1=flip?h.t2MatchWins:h.t1MatchWins, mw2=flip?h.t1MatchWins:h.t2MatchWins;
+  document.getElementById('h2hResult').style.display='block';
+  document.getElementById('h2hResult').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 60px 1fr;gap:12px;background:var(--dark3);border-radius:12px;padding:20px;margin-bottom:16px;text-align:center;">
+      <div>
+        <div style="font-size:12px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-bottom:4px">${t1}</div>
+        <div style="font-family:'Bebas Neue',cursive;font-size:42px;color:var(--gold)">${tw1}</div>
+        <div style="font-size:10px;color:var(--muted)">Toss Wins</div>
+        <div style="font-family:'Bebas Neue',cursive;font-size:28px;color:var(--green);margin-top:8px">${mw1}</div>
+        <div style="font-size:10px;color:var(--muted)">Match Wins</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px">
+        <div style="font-family:'Bebas Neue',cursive;font-size:11px;color:var(--muted);letter-spacing:2px">VS</div>
+        <div style="font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace">${h.total}<br>GAMES</div>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-bottom:4px">${t2}</div>
+        <div style="font-family:'Bebas Neue',cursive;font-size:42px;color:var(--gold)">${tw2}</div>
+        <div style="font-size:10px;color:var(--muted)">Toss Wins</div>
+        <div style="font-family:'Bebas Neue',cursive;font-size:28px;color:var(--green);margin-top:8px">${mw2}</div>
+        <div style="font-size:10px;color:var(--muted)">Match Wins</div>
+      </div>
+    </div>`;
+}
+
+// ── CHARTS ──
+let chartsDrawn=false;
+function drawCharts(){
+  if(chartsDrawn)return; chartsDrawn=true;
+  const st=D.seasonTrend;
+  const labels=st.map(s=>s.year);
+  const fp=st.map(s=>s.fieldPct);
+  Chart.defaults.color='#525270';
+  Chart.defaults.borderColor='rgba(255,255,255,0.05)';
+  new Chart(document.getElementById('trendChart'),{
+    type:'line',
+    data:{labels,datasets:[{
+      label:'Field First %',data:fp,
+      borderColor:'#FFD700',backgroundColor:'rgba(255,215,0,0.06)',
+      pointBackgroundColor:'#FFD700',pointRadius:4,tension:0.4,fill:true,
+    }]},
+    options:{responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`Field First: ${ctx.raw}%`}}},scales:{y:{min:20,max:100,ticks:{callback:v=>v+'%'}},x:{grid:{color:'rgba(255,255,255,0.03)'}}}}
+  });
+  const tLabels=TEAMS.map(t=>t.split(' ').slice(-1)[0]);
+  const tField=TEAMS.map(t=>D.teamStats[t].fieldPct);
+  const tBat=TEAMS.map(t=>D.teamStats[t].batPct);
+  new Chart(document.getElementById('teamChart'),{
+    type:'bar',
+    data:{labels:tLabels,datasets:[
+      {label:'Field %',data:tField,backgroundColor:'rgba(0,230,118,0.6)',borderColor:'rgba(0,230,118,0.9)',borderWidth:1},
+      {label:'Bat %',data:tBat,backgroundColor:'rgba(0,229,255,0.4)',borderColor:'rgba(0,229,255,0.7)',borderWidth:1},
+    ]},
+    options:{responsive:true,plugins:{legend:{labels:{color:'#aaa'}}},scales:{x:{stacked:true},y:{stacked:true,ticks:{callback:v=>v+'%'},max:100}}}
+  });
+}
+
+// ── HISTORY ──
+function buildHistory(){
+  const tb=document.getElementById('hBody');
+  D.recent.forEach(r=>{
+    const mw=r.matchWinner==='—'?`<span style="color:var(--muted)">—</span>`:`<span style="color:var(--green);font-weight:700">${r.matchWinner.split(' ').slice(-1)[0]}</span>`;
+    const pred=r.hit?'<span class="pill hit">✓ HIT</span>':'<span class="pill miss">✗ MISS</span>';
+    tb.innerHTML+=`<tr><td><span class="sbadge">${r.season}</span></td><td style="font-size:12px">${r.match}</td><td style="font-size:11px;color:var(--muted)">${r.venue}</td><td><span class="pill win">${r.tossWinner.split(' ').slice(-1)[0]}</span></td><td><span class="pill ${r.decision.toLowerCase()}">${r.decision}</span></td><td>${mw}</td><td>${pred}</td></tr>`;
+  });
+}
+
+// ── INSIGHTS ──
+function buildInsights(){
+  const best=Object.entries(D.teamStats).sort((a,b)=>b[1].winPct-a[1].winPct)[0];
+  const bestAdv=Object.entries(D.teamStats).sort((a,b)=>b[1].tossMatchWinPct-a[1].tossMatchWinPct)[0];
+  const mostField=Object.entries(D.venueStats).sort((a,b)=>b[1].fieldPct-a[1].fieldPct)[0];
+  const mostBat=Object.entries(D.venueStats).sort((a,b)=>a[1].fieldPct-b[1].fieldPct)[0];
+  const mostFieldTeam=Object.entries(D.teamStats).sort((a,b)=>b[1].fieldPct-a[1].fieldPct)[0];
+  const mostBalanced=Object.entries(D.teamStats).sort((a,b)=>Math.abs(50-a[1].fieldPct)-Math.abs(50-b[1].fieldPct))[0];
+  const ins=[
+    {i:'🏆',t:'Best Toss Record',v:`${best[0].split(' ').slice(-1)[0]} ${best[1].winPct}%`,d:`${best[0]} win the toss most often — ${best[1].tossWins} out of ${best[1].total} matches since 2008.`},
+    {i:'📈',t:'Toss = Match Win',v:`${D.tossAdvantage}% Overall`,d:`Winning the toss leads to winning the match ${D.tossAdvantage}% of the time across all ${D.totalMatches} IPL matches.`},
+    {i:'🏟️',t:'Most Field-Biased Venue',v:`${mostField[0].split(' ')[0]} ${mostField[1].fieldPct}%`,d:`${mostField[0]} — teams choose to field first in ${mostField[1].fieldPct}% of ${mostField[1].total} matches.`},
+    {i:'🏏',t:'Most Bat-Friendly Venue',v:`${mostBat[0].split(' ')[0]} ${mostBat[1].fieldPct}% Field`,d:`${mostBat[0]} — only ${mostBat[1].fieldPct}% field first rate. Batting is preferred here.`},
+    {i:'🎯',t:'Most Field-First Team',v:`${mostFieldTeam[0].split(' ').slice(-1)[0]} ${mostFieldTeam[1].fieldPct}%`,d:`${mostFieldTeam[0]} choose to field after winning the toss in ${mostFieldTeam[1].fieldPct}% of cases.`},
+    {i:'⚖️',t:'Most Balanced Team',v:`${mostBalanced[0].split(' ').slice(-1)[0]} ${mostBalanced[1].fieldPct}%`,d:`${mostBalanced[0]} are the most balanced — nearly equal split between bat and field first decisions.`},
+    {i:'🔮',t:'Best Toss Advantage',v:`${bestAdv[0].split(' ').slice(-1)[0]} ${bestAdv[1].tossMatchWinPct}%`,d:`${bestAdv[0]} capitalize the most: ${bestAdv[1].tossMatchWinPct}% match win rate when they win the toss.`},
+    {i:'📊',t:'Overall Field Trend',v:'67.5% Field',d:`Across all ${D.totalMatches} IPL matches, teams chose to field first about 2 out of every 3 tosses.`},
+    {i:'🌙',t:'Modern Era Shift',v:'80%+ in 2018-25',d:`Since 2018, field-first rate has consistently stayed above 70%, driven by dew factor and powerplay tactics.`},
+  ];
+  const g=document.getElementById('iGrid');
+  ins.forEach(x=>g.innerHTML+=`<div class="icard"><div class="iico">${x.i}</div><div class="ititle">${x.t}</div><div class="ival">${x.v}</div><div class="idesc">${x.d}</div></div>`);
+}
+
+init();
+</script>
+</body>
+</html>
